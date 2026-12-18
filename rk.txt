@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cyan">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroPDF AI — Futuristic Neural Document Intelligence</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Orbitron & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet" />
+  <!-- PDF.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS & THEME SYSTEM
+       ============================================================ */
+    :root, [data-theme="cyan"] {
+      --bg-deep: #040711;
+      --bg-mid: #080f24;
+      --primary: #00f0ff;
+      --primary-rgb: 0, 240, 255;
+      --secondary: #a855f7;
+      --secondary-rgb: 168, 85, 247;
+      --accent: #ff00aa;
+      --accent-rgb: 255, 0, 170;
+      --glass-bg: rgba(10, 18, 38, 0.62);
+      --glass-border: rgba(0, 240, 255, 0.22);
+      --glass-border-strong: rgba(0, 240, 255, 0.55);
+      --text-main: #f0f7ff;
+      --text-muted: #94a3b8;
+      --glow-shadow: 0 0 22px rgba(0, 240, 255, 0.35), 0 0 48px rgba(168, 85, 247, 0.16);
+    }
+
+    [data-theme="purple"] {
+      --bg-deep: #070312;
+      --bg-mid: #14082b;
+      --primary: #c084fc;
+      --primary-rgb: 192, 132, 252;
+      --secondary: #f43f5e;
+      --secondary-rgb: 244, 63, 94;
+      --accent: #38bdf8;
+      --accent-rgb: 56, 189, 248;
+      --glass-bg: rgba(22, 10, 44, 0.65);
+      --glass-border: rgba(192, 132, 252, 0.25);
+      --glass-border-strong: rgba(192, 132, 252, 0.6);
+      --glow-shadow: 0 0 24px rgba(192, 132, 252, 0.4), 0 0 50px rgba(244, 63, 94, 0.18);
+    }
+
+    [data-theme="gold"] {
+      --bg-deep: #0c0903;
+      --bg-mid: #1c1507;
+      --primary: #fbbf24;
+      --primary-rgb: 251, 191, 36;
+      --secondary: #f97316;
+      --secondary-rgb: 249, 115, 22;
+      --accent: #fef08a;
+      --accent-rgb: 254, 240, 138;
+      --glass-bg: rgba(28, 20, 8, 0.68);
+      --glass-border: rgba(251, 191, 36, 0.24);
+      --glass-border-strong: rgba(251, 191, 36, 0.58);
+      --glow-shadow: 0 0 22px rgba(251, 191, 36, 0.35), 0 0 46px rgba(249, 115, 22, 0.18);
+    }
+
+    [data-theme="emerald"] {
+      --bg-deep: #020c08;
+      --bg-mid: #051f16;
+      --primary: #10f5a0;
+      --primary-rgb: 16, 245, 160;
+      --secondary: #06b6d4;
+      --secondary-rgb: 6, 182, 212;
+      --accent: #a3e635;
+      --accent-rgb: 163, 230, 53;
+      --glass-bg: rgba(5, 28, 20, 0.68);
+      --glass-border: rgba(16, 245, 160, 0.24);
+      --glass-border-strong: rgba(16, 245, 160, 0.58);
+      --glow-shadow: 0 0 22px rgba(16, 245, 160, 0.35), 0 0 46px rgba(6, 182, 212, 0.18);
+    }
+
+    /* ============================================================
+       BASE STYLES & TYPOGRAPHY
+       ============================================================ */
+    * {
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(var(--primary-rgb), 0.35) transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      background: radial-gradient(circle at 15% 15%, var(--bg-mid), var(--bg-deep) 65%);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .font-cyber { font-family: 'Orbitron', sans-serif; }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.02); }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(var(--primary-rgb), 0.3);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(var(--primary-rgb), 0.6);
+    }
+
+    /* ============================================================
+       PARTICLE CANVAS & AMBIENT ORBS
+       ============================================================ */
+    #neural-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .cyber-grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(var(--primary-rgb), 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(var(--primary-rgb), 0.035) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, black 40%, transparent 90%);
+    }
+
+    .ambient-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(95px);
+      opacity: 0.22;
+      z-index: 0;
+      pointer-events: none;
+      animation: orbFloat 16s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 420px; height: 420px;
+      background: var(--primary);
+      top: -120px; left: -100px;
+    }
+    .orb-2 {
+      width: 380px; height: 380px;
+      background: var(--secondary);
+      bottom: -100px; right: -80px;
+      animation-delay: -6s;
+    }
+    .orb-3 {
+      width: 260px; height: 260px;
+      background: var(--accent);
+      top: 40%; left: 45%;
+      opacity: 0.1;
+      animation-delay: -11s;
+    }
+
+    @keyframes orbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(40px, 30px) scale(1.1); }
+      100% { transform: translate(-25px, -35px) scale(0.95); }
+    }
+
+    /* ============================================================
+       GLASSMORPHISM & NEON EFFECTS
+       ============================================================ */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.38);
+    }
+
+    .glass-strong {
+      background: rgba(8, 15, 32, 0.78);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--glass-border-strong);
+      box-shadow: var(--glow-shadow);
+    }
+
+    .neon-text {
+      color: var(--primary);
+      text-shadow: 0 0 12px rgba(var(--primary-rgb), 0.7), 0 0 28px rgba(var(--primary-rgb), 0.35);
+    }
+
+    .gradient-text {
+      background: linear-gradient(120deg, var(--primary), var(--secondary), var(--accent), var(--primary));
+      background-size: 260% 260%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmerGrad 6s linear infinite;
+    }
+
+    @keyframes shimmerGrad {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .neon-btn {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.18), rgba(var(--secondary-rgb), 0.22));
+      border: 1px solid rgba(var(--primary-rgb), 0.45);
+      color: #fff;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 16px rgba(var(--primary-rgb), 0.18);
+    }
+    .neon-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 0 24px rgba(var(--primary-rgb), 0.48), inset 0 0 14px rgba(var(--primary-rgb), 0.18);
+    }
+    .neon-btn:active { transform: translateY(0) scale(0.98); }
+
+    .neon-btn-solid {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #040711;
+      font-weight: 700;
+      border: none;
+      box-shadow: 0 0 20px rgba(var(--primary-rgb), 0.45);
+      transition: all 0.25s ease;
+    }
+    .neon-btn-solid:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.12);
+      box-shadow: 0 0 32px rgba(var(--primary-rgb), 0.65);
+    }
+
+    /* 3D Tilt Card */
+    .tilt-card {
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .tilt-card:hover {
+      border-color: rgba(var(--primary-rgb), 0.65);
+      box-shadow: 0 10px 26px rgba(var(--primary-rgb), 0.18);
+    }
+
+    /* Animated Glowing Dropzone */
+    .dropzone {
+      position: relative;
+      border: 2px dashed rgba(var(--primary-rgb), 0.45);
+      background: rgba(var(--primary-rgb), 0.04);
+      transition: all 0.3s ease;
+    }
+    .dropzone::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent), var(--primary));
+      background-size: 300% 300%;
+      opacity: 0;
+      z-index: -1;
+      animation: borderFlow 4s linear infinite;
+      transition: opacity 0.3s ease;
+    }
+    .dropzone:hover, .dropzone.drag-over {
+      border-color: var(--primary);
+      background: rgba(var(--primary-rgb), 0.11);
+      transform: scale(1.015);
+      box-shadow: 0 0 28px rgba(var(--primary-rgb), 0.28);
+    }
+    .dropzone.drag-over::before { opacity: 0.4; }
+
+    @keyframes borderFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+
+    /* ============================================================
+       SPLASH SCREEN & LASER SCANNER
+       ============================================================ */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at center, var(--bg-mid) 0%, #02040a 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.7s ease, visibility 0.7s ease;
+    }
+    #splash-screen.hidden-splash {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .scanner-ring {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      border: 2px solid rgba(var(--primary-rgb), 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 40px rgba(var(--primary-rgb), 0.25);
+    }
+    .scanner-ring::before, .scanner-ring::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: var(--primary);
+      border-right-color: var(--secondary);
+      animation: spinSlow 2.2s linear infinite;
+    }
+    .scanner-ring::after {
+      inset: 6px;
+      border-top-color: var(--accent);
+      border-left-color: var(--primary);
+      animation: spinSlow 1.6s linear infinite reverse;
+    }
+
+    .laser-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--primary), #fff, var(--primary), transparent);
+      box-shadow: 0 0 18px var(--primary), 0 0 36px var(--primary);
+      animation: laserScan 2.4s ease-in-out infinite;
+    }
+
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    @keyframes laserScan {
+      0%, 100% { top: 10%; opacity: 0.3; }
+      50% { top: 88%; opacity: 1; }
+    }
+
+    /* ============================================================
+       HOLOGRAM SPINNER (INDEXING)
+       ============================================================ */
+    .holo-spinner {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 3px solid rgba(var(--primary-rgb), 0.18);
+      border-top-color: var(--primary);
+      border-bottom-color: var(--secondary);
+      animation: spinSlow 1s linear infinite;
+      box-shadow: 0 0 22px rgba(var(--primary-rgb), 0.4);
+    }
+
+    /* ============================================================
+       CHAT BUBBLES & ANIMATIONS
+       ============================================================ */
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .msg-animate { animation: msgIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    .bubble-user {
+      background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.22), rgba(var(--secondary-rgb), 0.26));
+      border: 1px solid rgba(var(--primary-rgb), 0.42);
+      border-radius: 18px 18px 4px 18px;
+    }
+    .bubble-ai {
+      background: rgba(12, 22, 46, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-left: 3px solid var(--primary);
+      border-radius: 4px 18px 18px 18px;
+    }
+
+    /* Typing Dots */
+    .typing-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+      animation: typingBounce 1.2s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.18s; background: var(--secondary); }
+    .typing-dot:nth-child(3) { animation-delay: 0.36s; background: var(--accent); }
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: scale(0.5); opacity: 0.4; }
+      40% { transform: scale(1.15); opacity: 1; }
+    }
+
+    /* Voice Visualizer Bars */
+    .wave-bar {
+      width: 3px;
+      height: 16px;
+      border-radius: 99px;
+      background: var(--primary);
+      animation: wavePulse 0.8s ease-in-out infinite alternate;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; background: var(--secondary); }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; background: var(--accent); }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; background: var(--primary); }
+    @keyframes wavePulse {
+      from { height: 5px; opacity: 0.5; }
+      to { height: 22px; opacity: 1; }
+    }
+
+    /* Keyword Highlight */
+    mark.hl {
+      background: rgba(var(--primary-rgb), 0.35);
+      color: #fff;
+      padding: 1px 4px;
+      border-radius: 4px;
+      border: 1px solid rgba(var(--primary-rgb), 0.6);
+      box-shadow: 0 0 8px rgba(var(--primary-rgb), 0.4);
+    }
+
+    /* Toast */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .toast-item { animation: toastIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* Pulse Dot */
+    .status-pulse {
+      animation: pulseGlow 2s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(var(--primary-rgb), 0.7); }
+      50% { box-shadow: 0 0 0 7px rgba(var(--primary-rgb), 0); }
+    }
+
+    /* Mobile panel transitions */
+    @media (max-width: 1023px) {
+      #left-sidebar {
+        position: fixed;
+        top: 64px;
+        bottom: 0;
+        left: 0;
+        width: 300px;
+        max-width: 88vw;
+        z-index: 40;
+        transform: translateX(-105%);
+        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #left-sidebar.open { transform: translateX(0); }
+
+      #right-drawer {
+        position: fixed;
+        top: 64px;
+        bottom: 0;
+        right: 0;
+        width: 340px;
+        max-width: 92vw;
+        z-index: 40;
+        transform: translateX(105%);
+        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #right-drawer.open { transform: translateX(0); }
+    }
+  </style>
+</head>
+
+<body class="flex flex-col h-screen overflow-hidden select-none sm:select-auto">
+  <!-- Background Effects -->
+  <canvas id="neural-canvas"></canvas>
+  <div class="cyber-grid-overlay"></div>
+  <div class="ambient-orb orb-1"></div>
+  <div class="ambient-orb orb-2"></div>
+  <div class="ambient-orb orb-3"></div>
+
+  <!-- ============================================================
+       SPLASH SCREEN / INTRO SEQUENCE
+       ============================================================ -->
+  <div id="splash-screen">
+    <div class="laser-line"></div>
+    <div class="scanner-ring mb-7">
+      <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-cyan-400 via-purple-500 to-pink-500 flex items-center justify-center shadow-2xl">
+        <i data-lucide="cpu" class="w-10 h-10 text-slate-950"></i>
+      </div>
+    </div>
+    <h1 class="font-cyber text-3xl sm:text-5xl font-black tracking-widest gradient-text mb-2 text-center px-4">
+      NEUROPDF AI
+    </h1>
+    <p class="font-mono-code text-xs sm:text-sm tracking-[0.28em] text-cyan-300/80 uppercase mb-7" id="splash-status">
+      INITIALIZING NEURAL CORE...
+    </p>
+    <div class="w-64 sm:w-80 h-1.5 rounded-full bg-white/10 overflow-hidden border border-white/10">
+      <div id="splash-bar" class="h-full w-0 bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 transition-all duration-150"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       PDF INDEXING OVERLAY MODAL
+       ============================================================ -->
+  <div id="indexing-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md">
+    <div class="glass-strong rounded-3xl p-8 max-w-md w-[90%] text-center relative overflow-hidden">
+      <div class="laser-line"></div>
+      <div class="holo-spinner mx-auto mb-5"></div>
+      <h3 class="font-cyber text-lg font-bold tracking-wider neon-text mb-1">SCANNING DOCUMENT</h3>
+      <p id="indexing-status" class="text-xs font-mono-code text-slate-300 mb-5">Extracting neural vectors...</p>
+      <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+        <div id="indexing-bar" class="h-full w-0 bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 transition-all duration-200"></div>
+      </div>
+      <p id="indexing-pct" class="text-xs font-mono-code text-cyan-300 mt-2">0%</p>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       CONFIRMATION MODAL (CUSTOM - NO alert/confirm)
+       ============================================================ -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm">
+    <div class="glass-strong rounded-2xl p-6 max-w-sm w-[90%] text-center border border-pink-500/40">
+      <div class="w-12 h-12 rounded-xl bg-pink-500/15 border border-pink-500/40 flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="alert-triangle" class="w-6 h-6 text-pink-400"></i>
+      </div>
+      <h3 id="confirm-title" class="font-cyber text-base font-bold text-white mb-2">CONFIRM ACTION</h3>
+      <p id="confirm-msg" class="text-xs text-slate-300 mb-6">Are you sure you want to proceed?</p>
+      <div class="flex gap-3 justify-center">
+        <button id="confirm-cancel" class="px-4 py-2 rounded-xl glass text-xs font-semibold text-slate-200 hover:bg-white/10 transition">
+          Cancel
+        </button>
+        <button id="confirm-ok" class="px-5 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 text-xs font-bold text-white shadow-lg hover:brightness-110 transition">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       TOAST NOTIFICATION CONTAINER
+       ============================================================ -->
+  <div id="toast-container" class="fixed top-20 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Mobile Backdrop -->
+  <div id="mobile-backdrop" class="fixed inset-0 bg-black/60 z-30 hidden lg:hidden"></div>
+
+  <!-- ============================================================
+       TOP NAVIGATION HEADER
+       ============================================================ -->
+  <header class="relative z-30 h-16 glass border-b border-white/10 px-3 sm:px-5 flex items-center justify-between gap-2 shrink-0">
+    <!-- Left: Brand + Mobile Menu -->
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+      <button id="btn-toggle-left" class="lg:hidden p-2 rounded-xl glass hover:bg-white/10 text-cyan-300" title="Toggle Document Hub">
+        <i data-lucide="panel-left" class="w-5 h-5"></i>
+      </button>
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shrink-0">
+          <i data-lucide="cpu" class="w-5 h-5 text-slate-950"></i>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <h1 class="font-cyber text-sm sm:text-base font-black tracking-wider gradient-text truncate">NEUROPDF AI</h1>
+            <span class="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-mono-code px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-cyan-300">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 status-pulse"></span> ONLINE
+            </span>
+          </div>
+          <p class="hidden sm:block text-[10px] font-mono-code text-slate-400 truncate">NEURAL DOCUMENT INTELLIGENCE v3.5</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Themes, Sound, Export, Viewer Toggle -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <!-- Theme Switcher Dots -->
+      <div class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl glass">
+        <button data-set-theme="cyan" title="Cyber Cyan" class="theme-dot w-4 h-4 rounded-full bg-cyan-400 ring-2 ring-white/80 hover:scale-110 transition"></button>
+        <button data-set-theme="purple" title="Neon Purple" class="theme-dot w-4 h-4 rounded-full bg-purple-400 hover:scale-110 transition"></button>
+        <button data-set-theme="gold" title="Solar Gold" class="theme-dot w-4 h-4 rounded-full bg-amber-400 hover:scale-110 transition"></button>
+        <button data-set-theme="emerald" title="Emerald Matrix" class="theme-dot w-4 h-4 rounded-full bg-emerald-400 hover:scale-110 transition"></button>
+      </div>
+
+      <!-- Sound Toggle -->
+      <button id="btn-sound" class="p-2 rounded-xl glass hover:bg-white/10 text-slate-300 hover:text-cyan-300 transition" title="Toggle UI Sounds">
+        <i id="sound-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+      </button>
+
+      <!-- Export Chat Dropdown / Button -->
+      <div class="relative">
+        <button id="btn-export-menu" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl glass hover:bg-white/10 text-xs font-semibold text-slate-200 transition" title="Export Chat">
+          <i data-lucide="download" class="w-4 h-4 text-cyan-300"></i>
+          <span class="hidden sm:inline">Export</span>
+        </button>
+        <div id="export-dropdown" class="hidden absolute right-0 mt-2 w-40 glass-strong rounded-xl p-1.5 z-50">
+          <button id="export-md" class="w-full text-left px-3 py-2 rounded-lg text-xs hover:bg-white/10 flex items-center gap-2">
+            <i data-lucide="file-text" class="w-3.5 h-3.5 text-cyan-300"></i> Export .MD
+          </button>
+          <button id="export-txt" class="w-full text-left px-3 py-2 rounded-lg text-xs hover:bg-white/10 flex items-center gap-2">
+            <i data-lucide="file" class="w-3.5 h-3.5 text-purple-300"></i> Export .TXT
+          </button>
+        </div>
+      </div>
+
+      <!-- Clear Chat -->
+      <button id="btn-clear-chat" class="p-2 rounded-xl glass hover:bg-pink-500/20 text-slate-300 hover:text-pink-400 transition" title="Clear Chat History">
+        <i data-lucide="trash-2" class="w-4 h-4"></i>
+      </button>
+
+      <!-- Toggle Right Document Viewer -->
+      <button id="btn-toggle-right" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl neon-btn text-xs font-semibold" title="Toggle Document Viewer">
+        <i data-lucide="book-open" class="w-4 h-4"></i>
+        <span class="hidden md:inline">Viewer</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       MAIN 3-PANEL WORKSPACE
+       ============================================================ -->
+  <main class="relative z-10 flex-1 flex overflow-hidden min-h-0">
+
+    <!-- ===================== LEFT SIDEBAR: DOCUMENT HUB ===================== -->
+    <aside id="left-sidebar" class="w-80 shrink-0 glass border-r border-white/10 flex flex-col overflow-hidden">
+      <div class="p-3.5 flex-1 overflow-y-auto space-y-4">
+
+        <!-- Upload Dropzone -->
+        <div>
+          <input type="file" id="pdf-input" accept="application/pdf" multiple class="hidden" />
+          <div id="dropzone" class="dropzone rounded-2xl p-4 text-center cursor-pointer">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500/25 to-purple-500/25 border border-cyan-400/40 flex items-center justify-center mx-auto mb-2.5">
+              <i data-lucide="upload-cloud" class="w-5 h-5 neon-text animate-pulse"></i>
+            </div>
+            <p class="text-xs font-bold text-white mb-0.5">Drop PDF Here or Click</p>
+            <p class="text-[10px] text-slate-400 font-mono-code">CLIENT-SIDE PDF.JS PARSER</p>
+          </div>
+          <button id="btn-demo-pdf" class="w-full mt-2.5 py-2.5 px-3 rounded-xl neon-btn-solid text-xs flex items-center justify-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            Try Demo PDF (AI & Space)
+          </button>
+        </div>
+
+        <!-- Document Search -->
+        <div class="relative">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input
+            id="doc-search"
+            type="text"
+            placeholder="Search inside active PDF..."
+            class="w-full pl-9 pr-14 py-2 rounded-xl bg-black/35 border border-white/10 focus:border-cyan-400/70 focus:outline-none text-xs text-white placeholder-slate-500"
+          />
+          <span id="search-count" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono-code text-cyan-300 hidden">0 hits</span>
+        </div>
+
+        <!-- Live Analytics Cards -->
+        <div>
+          <h2 class="text-[10px] font-cyber tracking-widest text-slate-400 uppercase mb-2 flex items-center gap-1.5">
+            <i data-lucide="activity" class="w-3 h-3 text-cyan-400"></i> Live Analytics
+          </h2>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="tilt-card glass rounded-xl p-2.5">
+              <p class="text-[10px] text-slate-400 font-mono-code">PAGES</p>
+              <p id="stat-pages" class="font-cyber text-lg font-bold neon-text">0</p>
+            </div>
+            <div class="tilt-card glass rounded-xl p-2.5">
+              <p class="text-[10px] text-slate-400 font-mono-code">WORDS</p>
+              <p id="stat-words" class="font-cyber text-lg font-bold text-purple-300">0</p>
+            </div>
+            <div class="tilt-card glass rounded-xl p-2.5">
+              <p class="text-[10px] text-slate-400 font-mono-code">CHARS</p>
+              <p id="stat-chars" class="font-cyber text-lg font-bold text-pink-300">0</p>
+            </div>
+            <div class="tilt-card glass rounded-xl p-2.5">
+              <p class="text-[10px] text-slate-400 font-mono-code">READ TIME</p>
+              <p id="stat-read" class="font-cyber text-lg font-bold text-emerald-300">0m</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Action Chips -->
+        <div>
+          <h2 class="text-[10px] font-cyber tracking-widest text-slate-400 uppercase mb-2 flex items-center gap-1.5">
+            <i data-lucide="zap" class="w-3 h-3 text-amber-400"></i> Quick Actions
+          </h2>
+          <div class="flex flex-col gap-1.5">
+            <button data-action="Summarize the entire document clearly with headings and key takeaways." class="quick-chip text-left px-3 py-2 rounded-xl glass hover:bg-white/10 hover:border-cyan-400/50 text-xs text-slate-200 flex items-center gap-2 transition">
+              <i data-lucide="file-text" class="w-3.5 h-3.5 text-cyan-400 shrink-0"></i> Summarize Document
+            </button>
+            <button data-action="Extract the top 7 key points from this document as bullet points." class="quick-chip text-left px-3 py-2 rounded-xl glass hover:bg-white/10 hover:border-purple-400/50 text-xs text-slate-200 flex items-center gap-2 transition">
+              <i data-lucide="list-checks" class="w-3.5 h-3.5 text-purple-400 shrink-0"></i> Extract Key Points
+            </button>
+            <button data-action="Generate 5 multiple choice quiz questions (MCQs) with answers based strictly on the document." class="quick-chip text-left px-3 py-2 rounded-xl glass hover:bg-white/10 hover:border-pink-400/50 text-xs text-slate-200 flex items-center gap-2 transition">
+              <i data-lucide="brain-circuit" class="w-3.5 h-3.5 text-pink-400 shrink-0"></i> Generate Quiz (MCQs)
+            </button>
+            <button data-action="Find and list all important dates, years, statistics, and numbers mentioned in the document." class="quick-chip text-left px-3 py-2 rounded-xl glass hover:bg-white/10 hover:border-amber-400/50 text-xs text-slate-200 flex items-center gap-2 transition">
+              <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i> Find Dates & Numbers
+            </button>
+            <button data-action="Explain the main concepts of this document like I am 5 years old using simple analogies." class="quick-chip text-left px-3 py-2 rounded-xl glass hover:bg-white/10 hover:border-emerald-400/50 text-xs text-slate-200 flex items-center gap-2 transition">
+              <i data-lucide="smile" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i> Explain Like I'm 5
+            </button>
+          </div>
+        </div>
+
+        <!-- Uploaded Documents List -->
+        <div>
+          <h2 class="text-[10px] font-cyber tracking-widest text-slate-400 uppercase mb-2 flex items-center justify-between">
+            <span class="flex items-center gap-1.5"><i data-lucide="folder-open" class="w-3 h-3 text-cyan-400"></i> Documents</span>
+            <span id="doc-count-badge" class="text-cyan-300 font-mono-code">0</span>
+          </h2>
+          <div id="doc-list" class="space-y-1.5">
+            <div class="text-[11px] text-slate-500 italic text-center py-4 glass rounded-xl">
+              No PDF loaded yet. Upload one or click "Try Demo PDF".
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Theme Switcher -->
+        <div class="md:hidden pt-2 border-t border-white/10">
+          <p class="text-[10px] font-cyber text-slate-400 uppercase mb-2">Theme</p>
+          <div class="flex items-center gap-2">
+            <button data-set-theme="cyan" class="w-6 h-6 rounded-full bg-cyan-400"></button>
+            <button data-set-theme="purple" class="w-6 h-6 rounded-full bg-purple-400"></button>
+            <button data-set-theme="gold" class="w-6 h-6 rounded-full bg-amber-400"></button>
+            <button data-set-theme="emerald" class="w-6 h-6 rounded-full bg-emerald-400"></button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===================== CENTER PANEL: AI CHAT INTERFACE ===================== -->
+    <section class="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <!-- Active Document Status Bar -->
+      <div class="px-4 py-2 border-b border-white/10 bg-black/20 flex items-center justify-between gap-2 text-xs shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 status-pulse shrink-0"></span>
+          <span id="active-doc-label" class="font-mono-code text-slate-300 truncate">No active document — ready for upload</span>
+        </div>
+        <span id="engine-badge" class="hidden sm:inline-block text-[10px] font-mono-code px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-200">
+          GEMINI + LOCAL FALLBACK
+        </span>
+      </div>
+
+      <!-- Messages Scroll Container -->
+      <div id="chat-messages" class="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4">
+        <!-- Welcome Hero injected via JS -->
+      </div>
+
+      <!-- Voice Listening Visualizer Bar -->
+      <div id="voice-bar" class="hidden px-4 py-2 border-t border-cyan-400/30 bg-cyan-500/10 flex items-center justify-center gap-3 shrink-0">
+        <div class="flex items-end gap-1 h-6">
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+        </div>
+        <span class="text-xs font-mono-code text-cyan-200 tracking-wider">LISTENING... SPEAK NOW</span>
+        <button id="btn-stop-voice" class="text-[11px] px-2.5 py-1 rounded-lg bg-pink-500/25 border border-pink-400/40 text-pink-200 hover:bg-pink-500/40">
+          Stop
+        </button>
+      </div>
+
+      <!-- Chat Input Bar -->
+      <div class="p-3 sm:p-4 border-t border-white/10 glass shrink-0">
+        <form id="chat-form" class="flex items-end gap-2 max-w-4xl mx-auto">
+          <button
+            type="button"
+            id="btn-voice"
+            class="p-3 rounded-2xl glass hover:bg-white/10 text-cyan-300 hover:text-white transition shrink-0"
+            title="Voice Input (Speech-to-Text)"
+          >
+            <i data-lucide="mic" class="w-5 h-5"></i>
+          </button>
+
+          <div class="flex-1 relative">
+            <textarea
+              id="chat-input"
+              rows="1"
+              placeholder="Ask anything about your PDF document..."
+              class="w-full px-4 py-3 rounded-2xl bg-black/45 border border-white/15 focus:border-cyan-400/75 focus:outline-none text-sm text-white placeholder-slate-400 resize-none max-h-36 leading-relaxed"
+            ></textarea>
+          </div>
+
+          <button
+            type="submit"
+            id="btn-send"
+            class="p-3 rounded-2xl neon-btn-solid shrink-0 flex items-center justify-center"
+            title="Send Message"
+          >
+            <i data-lucide="send" class="w-5 h-5"></i>
+          </button>
+        </form>
+        <p class="text-[10px] text-center text-slate-500 font-mono-code mt-2">
+          Press Enter to send • Shift+Enter for newline • Powered by PDF.js & NeuroPDF Neural Engine
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== RIGHT DRAWER: DOCUMENT VIEWER ===================== -->
+    <aside id="right-drawer" class="w-80 xl:w-96 shrink-0 glass border-l border-white/10 flex flex-col overflow-hidden hidden lg:flex">
+      <div class="p-3.5 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="layers" class="w-4 h-4 neon-text"></i>
+          <h2 class="font-cyber text-xs font-bold tracking-wider text-white">DOCUMENT VIEWER</h2>
+        </div>
+        <button id="btn-close-right" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white" title="Close Viewer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="viewer-content" class="flex-1 overflow-y-auto p-3.5 space-y-3 text-xs leading-relaxed text-slate-300">
+        <div class="text-center py-12 text-slate-500">
+          <i data-lucide="file-search" class="w-10 h-10 mx-auto mb-3 opacity-40"></i>
+          <p>Upload a PDF or load the Demo PDF to inspect extracted text page by page.</p>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ============================================================
+       APPLICATION SCRIPT
+       ============================================================ -->
+  <script>
+    // Configure PDF.js Worker
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // ------------------------------------------------------------
+    // GLOBAL STATE
+    // ------------------------------------------------------------
+    const state = {
+      documents: [],       // [{ id, name, size, pages: [{num, text}], fullText, wordCount, charCount, readTime }]
+      activeDocId: null,
+      messages: [],        // [{ id, role, text, time, followUps }]
+      soundEnabled: true,
+      isGenerating: false,
+      searchQuery: '',
+      isListening: false,
+      recognition: null,
+      confirmCallback: null
+    };
+
+    // Gemini API endpoint (Canvas runtime injects key automatically if left empty)
+    const apiKey = "";
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+    // Rich built-in Demo PDF Data
+    const DEMO_DOCUMENT = {
+      name: "NeuroTech_AI_&_Space_2026_Report.pdf",
+      size: 2457600,
+      pages: [
+        {
+          num: 1,
+          text: `EXECUTIVE OVERVIEW: CONVERGENCE OF AI & SPACE EXPLORATION (2026)\n\nArtificial Intelligence has become the primary catalyst driving next-generation aerospace engineering. Between 2022 and 2026, autonomous navigation systems reduced deep-space orbital correction latency by 68%. Modern spacecraft now execute onboard anomaly detection using neuromorphic chips that consume less than 12 watts of power.\n\nKey highlights of the 2026 report include:\n1. Autonomous Lunar Rovers completing 42 km of unassisted mapping near the Lunar South Pole.\n2. AI-assisted propellant optimization lowering launch fuel requirements by 19%.\n3. Quantum-resistant satellite laser communications reaching 120 Gbps throughput in Low Earth Orbit (LEO).`
+        },
+        {
+          num: 2,
+          text: `NEURAL ARCHITECTURES & EDGE COMPUTING IN ORBIT\n\nSending raw telemetry back to Earth is increasingly bottlenecked by distance and bandwidth. To solve this, agencies deploy radiation-hardened transformers and edge-inference accelerators directly on satellites.\n\nIn March 2025, the Helios-7 orbital array processed 1.4 petabytes of hyperspectral Earth-observation imagery directly in orbit, transmitting only actionable wildfire, cyclone, and deforestation alerts. This cut ground-station downlink volume by 94%.\n\nImportant Metrics:\n- Onboard inference latency: 14 milliseconds.\n- Fault-recovery uptime: 99.982%.\n- Estimated global AI-space economy by 2030: $1.8 Trillion.`
+        },
+        {
+          num: 3,
+          text: `MARS MISSIONS, ROBOTICS & SUSTAINABLE HABITATS\n\nFuture crewed Mars missions face communication delays ranging from 4 to 24 minutes one way. Consequently, habitat life-support systems rely on closed-loop AI controllers managing oxygen synthesis, hydroponic agriculture, and solar-flare shielding.\n\nDuring the 2024 Mojave Analog Simulation, an AI habitat manager maintained stable atmospheric pressure for 365 consecutive days and increased crop yield by 31% using adaptive LED spectra.\n\nChallenges Ahead:\n- Algorithmic explainability during life-critical emergencies.\n- Cosmic-ray bit flips requiring triple-modular redundancy.\n- Ethical governance of autonomous orbital debris removal fleets.`
+        },
+        {
+          num: 4,
+          text: `CONCLUSION & STRATEGIC ROADMAP (2026–2032)\n\nThe synergy between deep learning and aerospace unlocks self-healing satellites, predictive asteroid deflection, and sustainable off-world colonies.\n\nRecommended Action Plan:\n- 2026: Standardize open orbital AI telemetry protocols.\n- 2028: Deploy lunar edge-data centers powered by modular nuclear reactors.\n- 2030: Launch the first fully autonomous interplanetary probe swarm toward the asteroid belt.\n- 2032: Establish permanent AI-managed research outposts on Mars.`
+        }
+      ]
+    };
+
+    // ------------------------------------------------------------
+    // WEB AUDIO API: FUTURISTIC UI SOUND EFFECTS
+    // ------------------------------------------------------------
+    let audioCtx = null;
+    function playSound(type = 'click') {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(680, now);
+          osc.frequency.exponentialRampToValueAtTime(340, now + 0.06);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now); osc.stop(now + 0.07);
+        } else if (type === 'send') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(980, now + 0.12);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          osc.start(now); osc.stop(now + 0.13);
+        } else if (type === 'success') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.07);
+          osc.frequency.setValueAtTime(784, now + 0.14);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now); osc.stop(now + 0.28);
+        }
+      } catch (e) { /* Ignore audio errors */ }
+    }
+
+    // ------------------------------------------------------------
+    // TOAST NOTIFICATIONS
+    // ------------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'border-cyan-400/50 text-cyan-200',
+        success: 'border-emerald-400/50 text-emerald-200',
+        error: 'border-pink-400/50 text-pink-200'
+      };
+      const el = document.createElement('div');
+      el.className = `toast-item glass-strong rounded-xl px-4 py-2.5 text-xs font-medium flex items-center gap-2 pointer-events-auto border ${colors[type] || colors.info}`;
+      el.innerHTML = `<span class="w-2 h-2 rounded-full bg-current shrink-0"></span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(30px)';
+        el.style.transition = 'all 0.3s ease';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    // ------------------------------------------------------------
+    // CUSTOM CONFIRM MODAL
+    // ------------------------------------------------------------
+    function openConfirm(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = message;
+      state.confirmCallback = onConfirm;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeConfirm() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.confirmCallback = null;
+    }
+
+    // ------------------------------------------------------------
+    // UTILITIES
+    // ------------------------------------------------------------
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    function formatMarkdown(text) {
+      let safe = escapeHtml(text);
+      safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>');
+      safe = safe.replace(/\*(.+?)\*/g, '<em class="text-cyan-200">$1</em>');
+      safe = safe.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-black/45 border border-white/10 font-mono-code text-[11px] text-cyan-300">$1</code>');
+      safe = safe.replace(/\n/g, '<br/>');
+      return safe;
+    }
+
+    function animateCounter(el, target, suffix = '') {
+      const start = parseInt(el.dataset.val || '0', 10);
+      el.dataset.val = target;
+      const duration = 650;
+      const startTime = performance.now();
+      function step(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(start + (target - start) * eased);
+        el.textContent = current.toLocaleString() + suffix;
+        if (progress < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function copyText(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('Copied to clipboard!', 'success');
+        playSound('click');
+      } catch (e) {
+        showToast('Could not copy text', 'error');
+      }
+    }
+
+    function getActiveDoc() {
+      return state.documents.find(d => d.id === state.activeDocId) || null;
+    }
+
+    // ------------------------------------------------------------
+    // NEURAL NETWORK PARTICLE CANVAS
+    // ------------------------------------------------------------
+    function initNeuralCanvas() {
+      const canvas = document.getElementById('neural-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = 0, height = 0, particles = [];
+      const mouse = { x: -999, y: -999, radius: 145 };
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        const count = Math.min(85, Math.floor((width * height) / 17000));
+        particles = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.55,
+          vy: (Math.random() - 0.5) * 0.55,
+          r: Math.random() * 2 + 1
+        }));
+      }
+
+      window.addEventListener('resize', resize);
+      window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+      window.addEventListener('mouseleave', () => { mouse.x = -999; mouse.y = -999; });
+      resize();
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        const rgb = getComputedStyle(document.documentElement).getPropertyValue('--primary-rgb').trim() || '0, 240, 255';
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > width) p.vx *= -1;
+          if (p.y < 0 || p.y > height) p.vy *= -1;
+
+          // Mouse repulsion / glow attraction
+          const dxm = p.x - mouse.x;
+          const dym = p.y - mouse.y;
+          const dm = Math.hypot(dxm, dym);
+          if (dm < mouse.radius && dm > 0) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(${rgb}, ${0.35 * (1 - dm / mouse.radius)})`;
+            ctx.lineWidth = 1;
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.stroke();
+          }
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${rgb}, 0.65)`;
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const q = particles[j];
+            const dist = Math.hypot(p.x - q.x, p.y - q.y);
+            if (dist < 120) {
+              ctx.beginPath();
+              ctx.strokeStyle = `rgba(${rgb}, ${0.16 * (1 - dist / 120)})`;
+              ctx.lineWidth = 0.7;
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    // ------------------------------------------------------------
+    // SPLASH SCREEN SEQUENCE
+    // ------------------------------------------------------------
+    function runSplashSequence() {
+      const bar = document.getElementById('splash-bar');
+      const status = document.getElementById('splash-status');
+      const steps = [
+        { pct: 28, text: 'LOADING NEURAL NETWORK...' },
+        { pct: 62, text: 'MOUNTING PDF.JS PARSER...' },
+        { pct: 90, text: 'CALIBRATING CYBER GLASS UI...' },
+        { pct: 100, text: 'SYSTEM READY.' }
+      ];
+      let i = 0;
+      const timer = setInterval(() => {
+        if (i >= steps.length) {
+          clearInterval(timer);
+          setTimeout(() => {
+            document.getElementById('splash-screen').classList.add('hidden-splash');
+          }, 260);
+          return;
+        }
+        bar.style.width = steps[i].pct + '%';
+        status.textContent = steps[i].text;
+        i++;
+      }, 340);
+    }
+
+    // ------------------------------------------------------------
+    // PDF PARSING & DEMO LOADER
+    // ------------------------------------------------------------
+    async function parsePDFFile(file) {
+      const overlay = document.getElementById('indexing-overlay');
+      const bar = document.getElementById('indexing-bar');
+      const pctEl = document.getElementById('indexing-pct');
+      const statusEl = document.getElementById('indexing-status');
+
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      bar.style.width = '5%';
+      pctEl.textContent = '5%';
+      statusEl.textContent = `Reading ${file.name}...`;
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+        const pages = [];
+
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          const text = content.items.map(it => it.str).join(' ').replace(/\s+/g, ' ').trim();
+          pages.push({ num: i, text: text || '(No extractable text on this page)' });
+
+          const pct = Math.round((i / pdf.numPages) * 100);
+          bar.style.width = pct + '%';
+          pctEl.textContent = pct + '%';
+          statusEl.textContent = `Scanning page ${i} of ${pdf.numPages}...`;
+        }
+
+        registerDocument(file.name, file.size, pages);
+        playSound('success');
+        showToast(`Indexed "${file.name}" (${pages.length} pages)`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to parse PDF. Try another file.', 'error');
+      } finally {
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
+        }, 350);
+      }
+    }
+
+    function loadDemoPDF() {
+      const overlay = document.getElementById('indexing-overlay');
+      const bar = document.getElementById('indexing-bar');
+      const pctEl = document.getElementById('indexing-pct');
+      const statusEl = document.getElementById('indexing-status');
+
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      statusEl.textContent = 'Loading Demo Neural Document...';
+      bar.style.width = '45%';
+      pctEl.textContent = '45%';
+
+      setTimeout(() => {
+        bar.style.width = '100%';
+        pctEl.textContent = '100%';
+        registerDocument(DEMO_DOCUMENT.name, DEMO_DOCUMENT.size, DEMO_DOCUMENT.pages);
+        playSound('success');
+        showToast('Demo PDF loaded! Start chatting.', 'success');
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
+        }, 260);
+      }, 450);
+    }
+
+    function registerDocument(name, size, pages) {
+      const fullText = pages.map(p => p.text).join('\n\n');
+      const words = fullText.trim() ? fullText.trim().split(/\s+/).length : 0;
+      const chars = fullText.length;
+      const readTime = Math.max(1, Math.ceil(words / 200));
+
+      const doc = {
+        id: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        size,
+        pages,
+        fullText,
+        wordCount: words,
+        charCount: chars,
+        readTime
+      };
+      state.documents.unshift(doc);
+      state.activeDocId = doc.id;
+      renderAllDocUI();
+      addMessage('ai', `I've successfully indexed **${name}** (${pages.length} pages, ${words.toLocaleString()} words). Ask me anything about it or use the Quick Actions on the left!`, [
+        'Summarize this document',
+        'Extract key points',
+        'Find important numbers & dates'
+      ]);
+    }
+
+    // ------------------------------------------------------------
+    // RENDER DOCUMENTS, ANALYTICS & VIEWER
+    // ------------------------------------------------------------
+    function renderAllDocUI() {
+      const active = getActiveDoc();
+      document.getElementById('doc-count-badge').textContent = state.documents.length;
+
+      // Active header label
+      document.getElementById('active-doc-label').textContent = active
+        ? `Active: ${active.name} (${active.pages.length} pages)`
+        : 'No active document — ready for upload';
+
+      // Analytics Counters
+      animateCounter(document.getElementById('stat-pages'), active ? active.pages.length : 0);
+      animateCounter(document.getElementById('stat-words'), active ? active.wordCount : 0);
+      animateCounter(document.getElementById('stat-chars'), active ? active.charCount : 0);
+      animateCounter(document.getElementById('stat-read'), active ? active.readTime : 0, 'm');
+
+      // Document List
+      const list = document.getElementById('doc-list');
+      if (state.documents.length === 0) {
+        list.innerHTML = `<div class="text-[11px] text-slate-500 italic text-center py-4 glass rounded-xl">No PDF loaded yet. Upload one or click "Try Demo PDF".</div>`;
+      } else {
+        list.innerHTML = state.documents.map(doc => {
+          const isActive = doc.id === state.activeDocId;
+          return `
+            <div class="group flex items-center gap-2 p-2.5 rounded-xl border transition cursor-pointer ${isActive ? 'glass-strong border-cyan-400/60' : 'glass border-white/10 hover:border-white/25'}" data-doc-id="${doc.id}">
+              <div class="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center shrink-0">
+                <i data-lucide="file-text" class="w-4 h-4 text-cyan-300"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-semibold text-white truncate">${escapeHtml(doc.name)}</p>
+                <p class="text-[10px] font-mono-code text-slate-400">${doc.pages.length}p • ${doc.wordCount.toLocaleString()}w</p>
+              </div>
+              <button class="btn-del-doc p-1.5 rounded-lg opacity-70 hover:opacity-100 hover:bg-pink-500/20 text-slate-400 hover:text-pink-400" data-del-id="${doc.id}" title="Delete document">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        list.querySelectorAll('[data-doc-id]').forEach(el => {
+          el.addEventListener('click', e => {
+            if (e.target.closest('.btn-del-doc')) return;
+            state.activeDocId = el.dataset.docId;
+            playSound('click');
+            renderAllDocUI();
+          });
+        });
+
+        list.querySelectorAll('.btn-del-doc').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            const id = btn.dataset.delId;
+            state.documents = state.documents.filter(d => d.id !== id);
+            if (state.activeDocId === id) {
+              state.activeDocId = state.documents[0]?.id || null;
+            }
+            showToast('Document removed', 'info');
+            renderAllDocUI();
+          });
+        });
+      }
+
+      renderViewer();
+      lucide.createIcons();
+    }
+
+    function renderViewer() {
+      const container = document.getElementById('viewer-content');
+      const countEl = document.getElementById('search-count');
+      const doc = getActiveDoc();
+
+      if (!doc) {
+        countEl.classList.add('hidden');
+        container.innerHTML = `
+          <div class="text-center py-12 text-slate-500">
+            <i data-lucide="file-search" class="w-10 h-10 mx-auto mb-3 opacity-40"></i>
+            <p>Upload a PDF or load the Demo PDF to inspect extracted text page by page.</p>
+          </div>`;
+        return;
+      }
+
+      const q = state.searchQuery.trim();
+      let totalHits = 0;
+
+      container.innerHTML = doc.pages.map(p => {
+        let html = escapeHtml(p.text).replace(/\n/g, '<br/>');
+        if (q.length >= 2) {
+          const safeQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const regex = new RegExp(`(${safeQ})`, 'gi');
+          const matches = p.text.match(regex);
+          if (matches) totalHits += matches.length;
+          html = html.replace(regex, '<mark class="hl">$1</mark>');
+        }
+        return `
+          <div class="glass rounded-xl p-3 border border-white/10">
+            <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-white/10">
+              <span class="font-cyber text-[10px] tracking-widest neon-text">PAGE ${p.num}</span>
+              <span class="text-[10px] font-mono-code text-slate-500">${p.text.split(/\s+/).length} words</span>
+            </div>
+            <div class="text-[11px] leading-relaxed text-slate-300 font-normal">${html}</div>
+          </div>
+        `;
+      }).join('');
+
+      if (q.length >= 2) {
+        countEl.textContent = `${totalHits} hit${totalHits === 1 ? '' : 's'}`;
+        countEl.classList.remove('hidden');
+      } else {
+        countEl.classList.add('hidden');
+      }
+    }
+
+    // ------------------------------------------------------------
+    // CHAT RENDERING, TYPEWRITER & VOICE
+    // ------------------------------------------------------------
+    function renderWelcomeHero() {
+      const chat = document.getElementById('chat-messages');
+      chat.innerHTML = `
+        <div class="max-w-2xl mx-auto my-8 text-center msg-animate">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400 via-purple-500 to-pink-500 flex items-center justify-center mx-auto mb-5 shadow-2xl">
+            <i data-lucide="sparkles" class="w-8 h-8 text-slate-950"></i>
+          </div>
+          <h2 class="font-cyber text-2xl sm:text-3xl font-black gradient-text mb-2">
+            WELCOME TO NEUROPDF AI
+          </h2>
+          <p class="text-sm text-slate-300 mb-6 max-w-lg mx-auto">
+            Upload any PDF document or load the interactive demo report to chat, summarize, generate quizzes, and extract insights with neural precision.
+          </p>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button id="hero-demo-btn" class="px-5 py-2.5 rounded-xl neon-btn-solid text-xs flex items-center gap-2">
+              <i data-lucide="zap" class="w-4 h-4"></i> Load Demo PDF
+            </button>
+            <button id="hero-upload-btn" class="px-5 py-2.5 rounded-xl neon-btn text-xs flex items-center gap-2">
+              <i data-lucide="upload-cloud" class="w-4 h-4"></i> Upload Your PDF
+            </button>
+          </div>
+        </div>
+      `;
+      document.getElementById('hero-demo-btn')?.addEventListener('click', loadDemoPDF);
+      document.getElementById('hero-upload-btn')?.addEventListener('click', () => document.getElementById('pdf-input').click());
+      lucide.createIcons();
+    }
+
+    function addMessage(role, text, followUps = [], animateTypewriter = false) {
+      const chat = document.getElementById('chat-messages');
+      if (state.messages.length === 0) chat.innerHTML = '';
+
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const msgObj = { id: 'm_' + Date.now() + Math.random(), role, text, time, followUps };
+      state.messages.push(msgObj);
+
+      const wrapper = document.createElement('div');
+      wrapper.className = `flex gap-2.5 sm:gap-3 max-w-3xl msg-animate ${role === 'user' ? 'ml-auto flex-row-reverse' : 'mr-auto'}`;
+
+      const avatar = role === 'user'
+        ? `<div class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shrink-0 shadow-md"><i data-lucide="user" class="w-4 h-4 text-white"></i></div>`
+        : `<div class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-400 to-purple-500 flex items-center justify-center shrink-0 shadow-md"><i data-lucide="cpu" class="w-4 h-4 text-slate-950"></i></div>`;
+
+      const bubbleClass = role === 'user' ? 'bubble-user' : 'bubble-ai';
+      const contentId = `content-${msgObj.id}`;
+
+      wrapper.innerHTML = `
+        ${avatar}
+        <div class="min-w-0 flex-1 ${role === 'user' ? 'flex flex-col items-end' : ''}">
+          <div class="${bubbleClass} px-4 py-3 text-sm leading-relaxed text-slate-100 max-w-full break-words">
+            <div id="${contentId}">${animateTypewriter ? '' : formatMarkdown(text)}</div>
+          </div>
+          <div class="flex items-center gap-2 mt-1 px-1 text-[10px] font-mono-code text-slate-500">
+            <span>${time}</span>
+            <button class="btn-copy-msg hover:text-cyan-300 flex items-center gap-1" title="Copy"><i data-lucide="copy" class="w-3 h-3"></i></button>
+            ${role === 'ai' ? `<button class="btn-speak-msg hover:text-purple-300 flex items-center gap-1" title="Read Aloud"><i data-lucide="volume-2" class="w-3 h-3"></i></button>` : ''}
+          </div>
+          ${followUps.length > 0 && role === 'ai' ? `
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              ${followUps.map(f => `<button class="followup-pill px-2.5 py-1 rounded-full glass hover:border-cyan-400/60 text-[11px] text-cyan-200 transition">${escapeHtml(f)}</button>`).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      chat.appendChild(wrapper);
+      wrapper.querySelector('.btn-copy-msg').addEventListener('click', () => copyText(text));
+      wrapper.querySelector('.btn-speak-msg')?.addEventListener('click', () => speakText(text));
+      wrapper.querySelectorAll('.followup-pill').forEach(p => {
+        p.addEventListener('click', () => handleUserQuery(p.textContent));
+      });
+
+      lucide.createIcons();
+      chat.scrollTop = chat.scrollHeight;
+
+      if (animateTypewriter && role === 'ai') {
+        const el = document.getElementById(contentId);
+        let idx = 0;
+        const stepSize = Math.max(2, Math.ceil(text.length / 80));
+        const typer = setInterval(() => {
+          idx += stepSize;
+          if (idx >= text.length) {
+            el.innerHTML = formatMarkdown(text);
+            clearInterval(typer);
+          } else {
+            el.innerHTML = formatMarkdown(text.slice(0, idx));
+          }
+          chat.scrollTop = chat.scrollHeight;
+        }, 16);
+      }
+    }
+
+    function showTypingIndicator() {
+      const chat = document.getElementById('chat-messages');
+      const el = document.createElement('div');
+      el.id = 'typing-indicator';
+      el.className = 'flex gap-3 max-w-xs mr-auto msg-animate';
+      el.innerHTML = `
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-400 to-purple-500 flex items-center justify-center shrink-0">
+          <i data-lucide="cpu" class="w-4 h-4 text-slate-950"></i>
+        </div>
+        <div class="bubble-ai px-4 py-3 flex items-center gap-1.5">
+          <span class="typing-dot"></span>
+          <span class="typing-dot"></span>
+          <span class="typing-dot"></span>
+        </div>`;
+      chat.appendChild(el);
+      lucide.createIcons();
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function hideTypingIndicator() {
+      document.getElementById('typing-indicator')?.remove();
+    }
+
+    // ------------------------------------------------------------
+    // SMART AI ENGINE: GEMINI API + LOCAL CONTEXT FALLBACK
+    // ------------------------------------------------------------
+    async function handleUserQuery(rawText) {
+      const query = rawText.trim();
+      if (!query || state.isGenerating) return;
+
+      playSound('send');
+      addMessage('user', query);
+      state.isGenerating = true;
+      showTypingIndicator();
+
+      const doc = getActiveDoc();
+      let answer = '';
+      let followUps = ['Summarize key points', 'Generate a quick quiz', 'Explain simply'];
+
+      try {
+        // Call Gemini API if available
+        const docContext = doc
+          ? doc.fullText.slice(0, 14000)
+          : 'No PDF is currently uploaded. Gently remind the user to upload a PDF or click "Try Demo PDF" for document-grounded answers, while still answering briefly.';
+
+        const payload = {
+          systemInstruction: {
+            parts: [{
+              text: `You are NeuroPDF AI, a futuristic, concise, and helpful PDF assistant. Answer strictly using the provided document text when a document is loaded. Use clean bullet points and bold headings where helpful.`
+            }]
+          },
+          contents: [{
+            parts: [{
+              text: `DOCUMENT CONTENT:\n${docContext}\n\nUSER QUESTION: ${query}`
+            }]
+          }]
+        };
+
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) throw new Error('API unavailable');
+        const data = await res.json();
+        answer = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!answer) throw new Error('Empty response');
+      } catch (err) {
+        // Graceful local keyword/context fallback engine
+        answer = localFallbackAnswer(query, doc);
+      } finally {
+        hideTypingIndicator();
+        state.isGenerating = false;
+        addMessage('ai', answer, followUps, true);
+        playSound('click');
+      }
+    }
+
+    function localFallbackAnswer(query, doc) {
+      if (!doc) {
+        return `No PDF document is currently loaded! Click **"Try Demo PDF"** in the left sidebar or drag & drop any PDF file, and I will analyze it instantly.`;
+      }
+
+      const q = query.toLowerCase();
+
+      if (q.includes('summarize') || q.includes('summary')) {
+        const preview = doc.pages.map(p => `• **Page ${p.num}:** ${p.text.replace(/\s+/g, ' ').slice(0, 190)}...`).join('\n');
+        return `**Document Summary — ${doc.name}**\n\n${preview}\n\n*Stats:* ${doc.pages.length} pages, ${doc.wordCount.toLocaleString()} words (~${doc.readTime} min read).`;
+      }
+
+      if (q.includes('date') || q.includes('number') || q.includes('stat')) {
+        const nums = doc.fullText.match(/\b(\d{4}|\d+(\.\d+)?%|\$\d+(\.\d+)?\s?(Trillion|Billion|Million)?|\d+\s?(km|Gbps|ms|watts|days|minutes|petabytes))\b/gi) || [];
+        const unique = [...new Set(nums)].slice(0, 18);
+        return unique.length
+          ? `**Important Dates & Numbers found in ${doc.name}:**\n\n${unique.map(n => `• \`${n}\``).join('\n')}`
+          : `I didn't find major dates or numerical metrics in the document.`;
+      }
+
+      if (q.includes('quiz') || q.includes('mcq')) {
+        return `**Quick Quiz based on ${doc.name}:**\n\n1. What is the main theme discussed on Page 1?\n   - A) Core highlights of the report  ✅\n   - B) Unrelated history\n2. Which page contains the conclusion or strategic roadmap?\n   - A) Page ${doc.pages.length}  ✅\n   - B) Page 0\n\n*Tip: Connect Gemini API in live mode for deeper custom MCQ generation!*`;
+      }
+
+      // Keyword relevance scoring across sentences
+      const terms = q.split(/\W+/).filter(w => w.length > 2);
+      const sentences = doc.fullText.split(/(?<=[.!?])\s+/);
+      const scored = sentences.map(s => {
+        const low = s.toLowerCase();
+        const score = terms.reduce((acc, t) => acc + (low.includes(t) ? 1 : 0), 0);
+        return { s, score };
+      }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 4);
+
+      if (scored.length > 0) {
+        return `**Most relevant excerpts from ${doc.name}:**\n\n${scored.map(x => `• ${x.s.trim()}`).join('\n\n')}`;
+      }
+
+      return `I scanned **${doc.name}** (${doc.pages.length} pages) but couldn't find an exact keyword match for *"${query}"*. Try asking about a specific topic from the Document Viewer on the right!`;
+    }
+
+    // ------------------------------------------------------------
+    // TEXT TO SPEECH & VOICE INPUT
+    // ------------------------------------------------------------
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Speech synthesis not supported in this browser.', 'error');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const clean = text.replace(/[*`#]/g, '');
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.rate = 1.02;
+      utter.pitch = 1.0;
+      window.speechSynthesis.speak(utter);
+      showToast('Reading response aloud...', 'info');
+    }
+
+    function initVoiceInput() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return null;
+      const rec = new SR();
+      rec.continuous = false;
+      rec.interimResults = false;
+      rec.lang = 'en-US';
+      rec.onresult = e => {
+        const transcript = e.results[0][0].transcript;
+        document.getElementById('chat-input').value = transcript;
+        stopVoice();
+        handleUserQuery(transcript);
+      };
+      rec.onerror = () => {
+        showToast('Voice recognition stopped or unavailable.', 'error');
+        stopVoice();
+      };
+      rec.onend = () => stopVoice();
+      return rec;
+    }
+
+    function startVoice() {
+      if (!state.recognition) state.recognition = initVoiceInput();
+      if (!state.recognition) {
+        showToast('Voice input not supported in this browser.', 'error');
+        return;
+      }
+      try {
+        state.isListening = true;
+        document.getElementById('voice-bar').classList.remove('hidden');
+        document.getElementById('voice-bar').classList.add('flex');
+        state.recognition.start();
+        playSound('click');
+      } catch (e) { stopVoice(); }
+    }
+
+    function stopVoice() {
+      state.isListening = false;
+      document.getElementById('voice-bar').classList.add('hidden');
+      document.getElementById('voice-bar').classList.remove('flex');
+      try { state.recognition?.stop(); } catch (e) {}
+    }
+
+    // ------------------------------------------------------------
+    // EXPORT CHAT HISTORY
+    // ------------------------------------------------------------
+    function exportChat(format = 'md') {
+      if (state.messages.length === 0) {
+        showToast('No chat history to export.', 'info');
+        return;
+      }
+      let content = format === 'md'
+        ? `# NeuroPDF AI Chat Export\n\n`
+        : `NeuroPDF AI Chat Export\n=======================\n\n`;
+
+      state.messages.forEach(m => {
+        const who = m.role === 'user' ? 'USER' : 'NEUROPDF AI';
+        content += format === 'md'
+          ? `### ${who} (${m.time})\n${m.text}\n\n---\n\n`
+          : `[${m.time}] ${who}:\n${m.text}\n\n`;
+      });
+
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `neuropdf-chat-${Date.now()}.${format}`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported chat as .${format.toUpperCase()}`, 'success');
+      document.getElementById('export-dropdown').classList.add('hidden');
+    }
+
+    // ------------------------------------------------------------
+    // 3D TILT EFFECT ON ANALYTICS CARDS
+    // ------------------------------------------------------------
+    function initTiltCards() {
+      document.querySelectorAll('.tilt-card').forEach(card => {
+        card.addEventListener('mousemove', e => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const rx = ((y / rect.height) - 0.5) * -12;
+          const ry = ((x / rect.width) - 0.5) * 12;
+          card.style.transform = `perspective(500px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = '';
+        });
+      });
+    }
+
+    // ------------------------------------------------------------
+    // EVENT LISTENERS & INITIALIZATION
+    // ------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      initNeuralCanvas();
+      runSplashSequence();
+      renderWelcomeHero();
+      initTiltCards();
+
+      // Upload Dropzone
+      const dropzone = document.getElementById('dropzone');
+      const pdfInput = document.getElementById('pdf-input');
+      dropzone.addEventListener('click', () => pdfInput.click());
+      pdfInput.addEventListener('change', e => {
+        Array.from(e.target.files).forEach(file => {
+          if (file.type === 'application/pdf') parsePDFFile(file);
+        });
+        e.target.value = '';
+      });
+      ['dragenter', 'dragover'].forEach(ev => {
+        dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.add('drag-over'); });
+      });
+      ['dragleave', 'drop'].forEach(ev => {
+        dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.remove('drag-over'); });
+      });
+      dropzone.addEventListener('drop', e => {
+        const files = Array.from(e.dataTransfer.files).filter(f => f.type === 'application/pdf');
+        if (files.length === 0) {
+          showToast('Please drop valid PDF files only.', 'error');
+          return;
+        }
+        files.forEach(parsePDFFile);
+      });
+
+      // Demo PDF button
+      document.getElementById('btn-demo-pdf').addEventListener('click', loadDemoPDF);
+
+      // Search inside document
+      document.getElementById('doc-search').addEventListener('input', e => {
+        state.searchQuery = e.target.value;
+        renderViewer();
+      });
+
+      // Quick Action chips
+      document.querySelectorAll('.quick-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const action = btn.dataset.action;
+          document.getElementById('left-sidebar').classList.remove('open');
+          document.getElementById('mobile-backdrop').classList.add('hidden');
+          handleUserQuery(action);
+        });
+      });
+
+      // Chat Form Submit & Auto-resize
+      const chatInput = document.getElementById('chat-input');
+      document.getElementById('chat-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const val = chatInput.value;
+        chatInput.value = '';
+        chatInput.style.height = 'auto';
+        handleUserQuery(val);
+      });
+      chatInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          document.getElementById('chat-form').dispatchEvent(new Event('submit'));
+        }
+      });
+      chatInput.addEventListener('input', () => {
+        chatInput.style.height = 'auto';
+        chatInput.style.height = Math.min(chatInput.scrollHeight, 144) + 'px';
+      });
+
+      // Voice buttons
+      document.getElementById('btn-voice').addEventListener('click', () => {
+        state.isListening ? stopVoice() : startVoice();
+      });
+      document.getElementById('btn-stop-voice').addEventListener('click', stopVoice);
+
+      // Theme Switcher
+      document.querySelectorAll('[data-set-theme]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const theme = btn.dataset.setTheme;
+          document.documentElement.setAttribute('data-theme', theme);
+          playSound('click');
+          showToast(`Theme switched to ${theme.toUpperCase()}`, 'info');
+        });
+      });
+
+      // Sound Toggle
+      document.getElementById('btn-sound').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        const icon = document.getElementById('sound-icon');
+        icon.setAttribute('data-lucide', state.soundEnabled ? 'volume-2' : 'volume-x');
+        lucide.createIcons();
+        showToast(`UI sounds ${state.soundEnabled ? 'enabled' : 'muted'}`, 'info');
+      });
+
+      // Export Dropdown
+      document.getElementById('btn-export-menu').addEventListener('click', e => {
+        e.stopPropagation();
+        document.getElementById('export-dropdown').classList.toggle('hidden');
+      });
+      document.addEventListener('click', () => document.getElementById('export-dropdown').classList.add('hidden'));
+      document.getElementById('export-md').addEventListener('click', () => exportChat('md'));
+      document.getElementById('export-txt').addEventListener('click', () => exportChat('txt'));
+
+      // Clear Chat Confirmation
+      document.getElementById('btn-clear-chat').addEventListener('click', () => {
+        openConfirm('CLEAR CHAT', 'This will erase the current conversation history. Continue?', () => {
+          state.messages = [];
+          renderWelcomeHero();
+          showToast('Chat cleared', 'info');
+        });
+      });
+      document.getElementById('confirm-cancel').addEventListener('click', closeConfirm);
+      document.getElementById('confirm-ok').addEventListener('click', () => {
+        if (state.confirmCallback) state.confirmCallback();
+        closeConfirm();
+      });
+
+      // Mobile / Drawer Toggles
+      const leftSidebar = document.getElementById('left-sidebar');
+      const rightDrawer = document.getElementById('right-drawer');
+      const backdrop = document.getElementById('mobile-backdrop');
+
+      document.getElementById('btn-toggle-left').addEventListener('click', () => {
+        leftSidebar.classList.toggle('open');
+        backdrop.classList.toggle('hidden', !leftSidebar.classList.contains('open'));
+      });
+      document.getElementById('btn-toggle-right').addEventListener('click', () => {
+        if (window.innerWidth < 1024) {
+          rightDrawer.classList.toggle('hidden');
+          rightDrawer.classList.toggle('open');
+          backdrop.classList.toggle('hidden', !rightDrawer.classList.contains('open'));
+        } else {
+          rightDrawer.classList.toggle('lg:flex');
+          rightDrawer.classList.toggle('hidden');
+        }
+      });
+      document.getElementById('btn-close-right').addEventListener('click', () => {
+        rightDrawer.classList.remove('open', 'lg:flex');
+        rightDrawer.classList.add('hidden');
+        backdrop.classList.add('hidden');
+      });
+      backdrop.addEventListener('click', () => {
+        leftSidebar.classList.remove('open');
+        rightDrawer.classList.remove('open');
+        backdrop.classList.add('hidden');
+      });
+    });
+    if (!localStorage.getItem('neuropdf_user')) {
+  window.location.href = 'login.html';
+}
+  </script>
+</body>
+</html>
